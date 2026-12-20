@@ -1,0 +1,17 @@
+.DS_Store
+**/DerivedData/
+build/
+**/xcuserdata/
+*.xcuserdatad/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.xcarchive
+*.xcresult/
+.env
+.env.*
+!.env.example
