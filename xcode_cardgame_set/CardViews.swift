@@ -47,7 +47,12 @@ struct SetCardButton: View {
                 .scaleEffect(isSelected ? 0.97 : 1)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(card.count) \(card.shape.accessibilityName), \(card.color.accessibilityName), \(card.shading.accessibilityName)")
+        .accessibilityLabel(
+            Text(
+                "\(card.count) \(Text(card.shape.title)), \(Text(card.color.title)), \(Text(card.shading.title))",
+                comment: "Accessibility label for a card: number of symbols, shape, color, and shading."
+            )
+        )
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

@@ -4,6 +4,14 @@ struct ContentView: View {
     @State private var game = SetGameModel()
     @State private var showingHelp = false
     @State private var showingResult = false
+    @AppStorage("selectedLanguageIdentifier") private var selectedLanguageIdentifier = "system"
+    @Environment(\.locale) private var systemLocale
+
+    private var displayLocale: Locale {
+        selectedLanguageIdentifier == "system"
+            ? systemLocale
+            : Locale(identifier: selectedLanguageIdentifier)
+    }
 
     private var selectedCards: [SetCard] {
         game.selectedCardIDs.compactMap { game.card(withID: $0) }
@@ -32,6 +40,7 @@ struct ContentView: View {
                         playedCount: game.playedCount,
                         remainingGiveUps: game.remainingGiveUps,
                         canGiveUp: game.canGiveUp,
+                        selectedLanguageIdentifier: $selectedLanguageIdentifier,
                         onHelp: { showingHelp = true },
                         onGiveUp: { game.giveUp() },
                         onSelect: select
@@ -45,6 +54,7 @@ struct ContentView: View {
                         playedCount: game.playedCount,
                         remainingGiveUps: game.remainingGiveUps,
                         canGiveUp: game.canGiveUp,
+                        selectedLanguageIdentifier: $selectedLanguageIdentifier,
                         onHelp: { showingHelp = true },
                         onGiveUp: { game.giveUp() },
                         onSelect: select
@@ -75,6 +85,7 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.light)
+        .environment(\.locale, displayLocale)
         .sheet(isPresented: $showingHelp) {
             HelpView()
                 .presentationDetents([.medium, .large])
@@ -103,6 +114,7 @@ private struct PortraitGameLayout: View {
     let playedCount: Int
     let remainingGiveUps: Int
     let canGiveUp: Bool
+    @Binding var selectedLanguageIdentifier: String
     let onHelp: () -> Void
     let onGiveUp: () -> Void
     let onSelect: (SetCard) -> Void
@@ -115,6 +127,7 @@ private struct PortraitGameLayout: View {
                 remainingGiveUps: remainingGiveUps,
                 canGiveUp: canGiveUp,
                 isLandscape: false,
+                selectedLanguageIdentifier: $selectedLanguageIdentifier,
                 onHelp: onHelp,
                 onGiveUp: onGiveUp
             )
@@ -153,6 +166,7 @@ private struct LandscapeGameLayout: View {
     let playedCount: Int
     let remainingGiveUps: Int
     let canGiveUp: Bool
+    @Binding var selectedLanguageIdentifier: String
     let onHelp: () -> Void
     let onGiveUp: () -> Void
     let onSelect: (SetCard) -> Void
@@ -185,6 +199,7 @@ private struct LandscapeGameLayout: View {
                 remainingGiveUps: remainingGiveUps,
                 canGiveUp: canGiveUp,
                 isLandscape: true,
+                selectedLanguageIdentifier: $selectedLanguageIdentifier,
                 onHelp: onHelp,
                 onGiveUp: onGiveUp
             )

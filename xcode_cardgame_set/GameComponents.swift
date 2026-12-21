@@ -66,6 +66,7 @@ struct GameHeader: View {
     let remainingGiveUps: Int
     let canGiveUp: Bool
     let isLandscape: Bool
+    @Binding var selectedLanguageIdentifier: String
     let onHelp: () -> Void
     let onGiveUp: () -> Void
 
@@ -81,6 +82,7 @@ struct GameHeader: View {
                 HelpButton(isLandscape: true, action: onHelp)
                 ScoreBadge(title: "Score", value: String(score), symbol: "star.fill")
                 ScoreBadge(title: "Played", value: String(playedCount), symbol: "checkmark.circle.fill")
+                LanguageMenu(selectedLanguageIdentifier: $selectedLanguageIdentifier)
                 GiveUpButton(remaining: remainingGiveUps, canGiveUp: canGiveUp, isLandscape: true, action: onGiveUp)
             }
             .padding(.horizontal, 12)
@@ -105,6 +107,7 @@ struct GameHeader: View {
                 HStack(spacing: 10) {
                     ScoreBadge(title: "Score", value: String(score), symbol: "star.fill")
                     ScoreBadge(title: "Played", value: String(playedCount), symbol: "checkmark.circle.fill")
+                    LanguageMenu(selectedLanguageIdentifier: $selectedLanguageIdentifier)
                     Spacer(minLength: 0)
                     GiveUpButton(remaining: remainingGiveUps, canGiveUp: canGiveUp, isLandscape: false, action: onGiveUp)
                 }
@@ -113,6 +116,57 @@ struct GameHeader: View {
             .padding(.top, 12)
             .padding(.bottom, 14)
             .background(.regularMaterial)
+        }
+    }
+}
+
+private struct LanguageMenu: View {
+    @Binding var selectedLanguageIdentifier: String
+
+    var body: some View {
+        Menu {
+            languageOption(identifier: "system") {
+                Text("System Default")
+            }
+            Divider()
+            languageOption(identifier: "en") {
+                Text(verbatim: "English")
+            }
+            languageOption(identifier: "zh-Hans") {
+                Text(verbatim: "简体中文")
+            }
+            languageOption(identifier: "zh-Hant") {
+                Text(verbatim: "繁體中文")
+            }
+            languageOption(identifier: "ja") {
+                Text(verbatim: "日本語")
+            }
+        } label: {
+            Image(systemName: "globe")
+                .font(.title3)
+                .foregroundStyle(GamePalette.primary)
+                .frame(width: 38, height: 38)
+                .background(.white.opacity(0.8), in: Circle())
+        }
+        .accessibilityLabel("Language")
+    }
+
+    private func languageOption<Title: View>(
+        identifier: String,
+        @ViewBuilder title: () -> Title
+    ) -> some View {
+        Button {
+            selectedLanguageIdentifier = identifier
+        } label: {
+            if selectedLanguageIdentifier == identifier {
+                Label {
+                    title()
+                } icon: {
+                    Image(systemName: "checkmark")
+                }
+            } else {
+                title()
+            }
         }
     }
 }

@@ -14,13 +14,6 @@ enum SetShape: String, CaseIterable {
         }
     }
 
-    var accessibilityName: String {
-        switch self {
-        case .circle: "circle"
-        case .triangle: "triangle"
-        case .square: "square"
-        }
-    }
 }
 
 enum SetColor: String, CaseIterable {
@@ -35,8 +28,6 @@ enum SetColor: String, CaseIterable {
         case .blue: "Blue"
         }
     }
-
-    var accessibilityName: String { rawValue }
 
     var tint: Color {
         switch self {
@@ -60,7 +51,6 @@ enum SetShading: String, CaseIterable {
         }
     }
 
-    var accessibilityName: String { rawValue }
 }
 
 enum CardProperty: String, CaseIterable, Identifiable {
