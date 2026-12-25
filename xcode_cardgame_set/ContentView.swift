@@ -88,6 +88,7 @@ struct ContentView: View {
         .environment(\.locale, displayLocale)
         .sheet(isPresented: $showingHelp) {
             HelpView()
+                .environment(\.locale, displayLocale)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
