@@ -1,3 +1,7 @@
+# new one maybe for XCode new file naming rule
+*.xcscheme
+
+## General XCode files
 .DS_Store
 **/DerivedData/
 build/
