@@ -124,6 +124,13 @@ struct RoundResult {
     let rules: [RuleDetail]
 }
 
+enum HintRequestResult {
+    case highlighted
+    case noSetCanGiveUp
+    case noSetCannotGiveUp
+    case unavailable
+}
+
 struct SetCard: Identifiable, Hashable {
     let id: Int
     let shape: SetShape
@@ -137,14 +144,17 @@ struct SetCard: Identifiable, Hashable {
 final class SetGameModel {
     private(set) var cards: [SetCard] = []
     private(set) var selectedCardIDs: [Int] = []
+    private(set) var hintedCardIDs: Set<Int> = []
     private(set) var score = 0
     private(set) var playedCount = 0
     private(set) var giveUpCount = 0
+    private(set) var hintCount = 0
     private(set) var currentResult: RoundResult?
     var isGameOver = false
 
     private var deck: [SetCard] = []
     private let maximumGiveUps = 3
+    private let maximumHints = 7
     private let initialCardCount = GameLayoutMetrics.initialCardCount
 
     init() {
@@ -152,16 +162,57 @@ final class SetGameModel {
     }
 
     var remainingGiveUps: Int { maximumGiveUps - giveUpCount }
+    var remainingHints: Int { maximumHints - hintCount }
     var canGiveUp: Bool {
         remainingGiveUps > 0 && !deck.isEmpty && currentResult == nil && !isGameOver
+    }
+    var canHint: Bool {
+        remainingHints > 0
+            && currentResult == nil
+            && !isGameOver
+            && selectedCardIDs.isEmpty
+            && hintedCardIDs.isEmpty
     }
 
     func card(withID id: Int) -> SetCard? {
         cards.first { $0.id == id }
     }
 
+    func findHintSet() -> Set<Int>? {
+        let count = cards.count
+        guard count >= 3 else { return nil }
+        for i in 0..<(count - 2) {
+            for j in (i + 1)..<(count - 1) {
+                for k in (j + 1)..<count {
+                    if isValidSet([cards[i], cards[j], cards[k]]) {
+                        return [cards[i].id, cards[j].id, cards[k].id]
+                    }
+                }
+            }
+        }
+        return nil
+    }
+
+    func requestHint() -> HintRequestResult {
+        guard canHint else { return .unavailable }
+        guard let hintSet = findHintSet() else {
+            return (remainingGiveUps > 0 && !deck.isEmpty) ? .noSetCanGiveUp : .noSetCannotGiveUp
+        }
+        hintCount += 1
+        hintedCardIDs = hintSet
+        return .highlighted
+    }
+
+    func stopHint() {
+        if !hintedCardIDs.isEmpty {
+            hintedCardIDs.removeAll()
+        }
+    }
+
     func select(_ card: SetCard) {
         guard currentResult == nil, !isGameOver, cards.contains(where: { $0.id == card.id }) else { return }
+
+        stopHint()
 
         if let selectedIndex = selectedCardIDs.firstIndex(of: card.id) {
             selectedCardIDs.remove(at: selectedIndex)
@@ -175,17 +226,7 @@ final class SetGameModel {
         let selectedCards = selectedCardIDs.compactMap { self.card(withID: $0) }
         guard selectedCards.count == 3 else { return }
 
-        let rules = CardProperty.allCases.map { property -> RuleDetail in
-            let keys = selectedCards.map { property.key(for: $0) }
-            let uniqueCount = Set(keys).count
-            let outcome: RuleOutcome = uniqueCount == 1 ? .allSame : (uniqueCount == 3 ? .allDifferent : .mixed)
-            return RuleDetail(
-                property: property,
-                outcome: outcome,
-                valueLabels: selectedCards.map { property.valueLabel(for: $0) }
-            )
-        }
-
+        let rules = ruleDetails(for: selectedCards)
         let isValid = rules.allSatisfy { $0.isSatisfied }
         score += isValid ? 1 : -1
         playedCount += 1
@@ -194,6 +235,7 @@ final class SetGameModel {
 
     func giveUp() {
         guard canGiveUp else { return }
+        stopHint()
         let extraCards = draw(min(3, deck.count))
         guard !extraCards.isEmpty else { return }
         cards.append(contentsOf: extraCards)
@@ -202,6 +244,7 @@ final class SetGameModel {
 
     func continueAfterRound() {
         guard currentResult != nil else { return }
+        stopHint()
         let selected = Set(selectedCardIDs)
         cards.removeAll { selected.contains($0.id) }
 
@@ -221,11 +264,34 @@ final class SetGameModel {
         score = 0
         playedCount = 0
         giveUpCount = 0
+        hintCount = 0
         selectedCardIDs.removeAll()
+        hintedCardIDs.removeAll()
         currentResult = nil
         isGameOver = false
         deck = makeDeck().shuffled()
         cards = draw(initialCardCount)
+    }
+
+    private func isValidSet(_ selectedCards: [SetCard]) -> Bool {
+        guard selectedCards.count == 3 else { return false }
+        return CardProperty.allCases.allSatisfy { property in
+            let uniqueCount = Set(selectedCards.map { property.key(for: $0) }).count
+            return uniqueCount == 1 || uniqueCount == 3
+        }
+    }
+
+    private func ruleDetails(for selectedCards: [SetCard]) -> [RuleDetail] {
+        CardProperty.allCases.map { property -> RuleDetail in
+            let keys = selectedCards.map { property.key(for: $0) }
+            let uniqueCount = Set(keys).count
+            let outcome: RuleOutcome = uniqueCount == 1 ? .allSame : (uniqueCount == 3 ? .allDifferent : .mixed)
+            return RuleDetail(
+                property: property,
+                outcome: outcome,
+                valueLabels: selectedCards.map { property.valueLabel(for: $0) }
+            )
+        }
     }
 
     private func draw(_ count: Int) -> [SetCard] {

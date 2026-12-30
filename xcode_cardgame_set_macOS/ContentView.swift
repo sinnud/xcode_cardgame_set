@@ -1,9 +1,15 @@
 import SwiftUI
 
+private enum HintAlert {
+    case noSetCanGiveUp
+    case noSetCannotGiveUp
+}
+
 struct ContentView: View {
     @State private var game = SetGameModel()
     @State private var showingHelp = false
     @State private var showingResult = false
+    @State private var hintAlert: HintAlert?
     @AppStorage("selectedLanguageIdentifier") private var selectedLanguageIdentifier = "system"
     @Environment(\.locale) private var systemLocale
 
@@ -35,28 +41,36 @@ struct ContentView: View {
                         containerSize: geometry.size,
                         cards: game.cards,
                         selectedCardIDs: selectedCardIDs,
+                        hintedCardIDs: game.hintedCardIDs,
                         selectedCards: selectedCards,
                         score: game.score,
                         playedCount: game.playedCount,
                         remainingGiveUps: game.remainingGiveUps,
                         canGiveUp: game.canGiveUp,
+                        remainingHints: game.remainingHints,
+                        canHint: game.canHint,
                         selectedLanguageIdentifier: $selectedLanguageIdentifier,
-                        onHelp: { showingHelp = true },
+                        onHelp: showHelp,
                         onGiveUp: { game.giveUp() },
+                        onHint: requestHint,
                         onSelect: select
                     )
                 } else {
                     PortraitGameLayout(
                         cards: game.cards,
                         selectedCardIDs: selectedCardIDs,
+                        hintedCardIDs: game.hintedCardIDs,
                         selectedCards: selectedCards,
                         score: game.score,
                         playedCount: game.playedCount,
                         remainingGiveUps: game.remainingGiveUps,
                         canGiveUp: game.canGiveUp,
+                        remainingHints: game.remainingHints,
+                        canHint: game.canHint,
                         selectedLanguageIdentifier: $selectedLanguageIdentifier,
-                        onHelp: { showingHelp = true },
+                        onHelp: showHelp,
                         onGiveUp: { game.giveUp() },
+                        onHint: requestHint,
                         onSelect: select
                     )
                 }
@@ -96,6 +110,45 @@ struct ContentView: View {
         } message: {
             Text("Final score: \(game.score). Rounds played: \(game.playedCount). No more cards are available.")
         }
+        .alert(
+            "No Valid SET",
+            isPresented: Binding(
+                get: { hintAlert != nil },
+                set: { if !$0 { hintAlert = nil } }
+            ),
+            presenting: hintAlert
+        ) { alert in
+            switch alert {
+            case .noSetCanGiveUp:
+                Button("Give Up") { game.giveUp() }
+                Button("Cancel", role: .cancel) {}
+            case .noSetCannotGiveUp:
+                Button("OK", role: .cancel) {}
+            }
+        } message: { alert in
+            switch alert {
+            case .noSetCanGiveUp:
+                Text("No valid SET is currently on the board. Would you like to Give Up to add 3 extra cards?")
+            case .noSetCannotGiveUp:
+                Text("No valid SET is currently on the board, and no extra cards can be added.")
+            }
+        }
+    }
+
+    private func showHelp() {
+        game.stopHint()
+        showingHelp = true
+    }
+
+    private func requestHint() {
+        switch game.requestHint() {
+        case .highlighted, .unavailable:
+            break
+        case .noSetCanGiveUp:
+            hintAlert = .noSetCanGiveUp
+        case .noSetCannotGiveUp:
+            hintAlert = .noSetCannotGiveUp
+        }
     }
 
     private func select(_ card: SetCard) {
@@ -109,14 +162,18 @@ struct ContentView: View {
 private struct PortraitGameLayout: View {
     let cards: [SetCard]
     let selectedCardIDs: Set<Int>
+    let hintedCardIDs: Set<Int>
     let selectedCards: [SetCard]
     let score: Int
     let playedCount: Int
     let remainingGiveUps: Int
     let canGiveUp: Bool
+    let remainingHints: Int
+    let canHint: Bool
     @Binding var selectedLanguageIdentifier: String
     let onHelp: () -> Void
     let onGiveUp: () -> Void
+    let onHint: () -> Void
     let onSelect: (SetCard) -> Void
 
     var body: some View {
@@ -126,10 +183,13 @@ private struct PortraitGameLayout: View {
                 playedCount: playedCount,
                 remainingGiveUps: remainingGiveUps,
                 canGiveUp: canGiveUp,
+                remainingHints: remainingHints,
+                canHint: canHint,
                 isLandscape: false,
                 selectedLanguageIdentifier: $selectedLanguageIdentifier,
                 onHelp: onHelp,
-                onGiveUp: onGiveUp
+                onGiveUp: onGiveUp,
+                onHint: onHint
             )
 
             ScrollView {
@@ -143,6 +203,7 @@ private struct PortraitGameLayout: View {
                     CardGrid(
                         cards: cards,
                         selectedCardIDs: selectedCardIDs,
+                        hintedCardIDs: hintedCardIDs,
                         columnCount: GameLayoutMetrics.portraitColumnCount,
                         spacing: 10,
                         symbolSize: 32,
@@ -161,14 +222,18 @@ private struct LandscapeGameLayout: View {
     let containerSize: CGSize
     let cards: [SetCard]
     let selectedCardIDs: Set<Int>
+    let hintedCardIDs: Set<Int>
     let selectedCards: [SetCard]
     let score: Int
     let playedCount: Int
     let remainingGiveUps: Int
     let canGiveUp: Bool
+    let remainingHints: Int
+    let canHint: Bool
     @Binding var selectedLanguageIdentifier: String
     let onHelp: () -> Void
     let onGiveUp: () -> Void
+    let onHint: () -> Void
     let onSelect: (SetCard) -> Void
 
     private var columnCount: Int {
@@ -198,10 +263,13 @@ private struct LandscapeGameLayout: View {
                 playedCount: playedCount,
                 remainingGiveUps: remainingGiveUps,
                 canGiveUp: canGiveUp,
+                remainingHints: remainingHints,
+                canHint: canHint,
                 isLandscape: true,
                 selectedLanguageIdentifier: $selectedLanguageIdentifier,
                 onHelp: onHelp,
-                onGiveUp: onGiveUp
+                onGiveUp: onGiveUp,
+                onHint: onHint
             )
 
             HStack(spacing: GameLayoutMetrics.landscapeSectionSpacing) {
@@ -217,6 +285,7 @@ private struct LandscapeGameLayout: View {
                     CardGrid(
                         cards: cards,
                         selectedCardIDs: selectedCardIDs,
+                        hintedCardIDs: hintedCardIDs,
                         columnCount: columnCount,
                         spacing: GameLayoutMetrics.landscapeCardSpacing,
                         symbolSize: GameLayoutMetrics.landscapeSymbolSize(cardWidth: cardWidth),

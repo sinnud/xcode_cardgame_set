@@ -140,6 +140,28 @@
         }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "キャンセル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "取消"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
     "Card properties" : {
       "localizations" : {
         "ja" : {
@@ -580,6 +602,72 @@
         }
       }
     },
+    "Hint · %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ヒント · %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "提示 · %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "提示 · %lld"
+          }
+        }
+      }
+    },
+    "Hint highlights a valid SET when no cards are selected, up to seven times per game. Highlighting stops on your next action." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "カードを選択していないときに「ヒント」を選ぶと、有効なSETを点滅表示します（1ゲーム最大7回）。次の操作で点滅は停止します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "未选择卡牌时点击“提示”会闪烁标出一组有效的形色牌，每局最多使用7次。进行下一步操作后闪烁会自动停止。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "未選取卡牌時點擊「提示」會閃爍標出一組有效的形色牌，每局最多可使用7次。進行下一步操作後閃爍會自動停止。"
+          }
+        }
+      }
+    },
+    "Hinted" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ヒント対象"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "提示中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "提示中"
+          }
+        }
+      }
+    },
     "How to play" : {
       "localizations" : {
         "ja" : {
@@ -668,6 +756,72 @@
         }
       }
     },
+    "No Valid SET" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "有効なSETがありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "没有有效的形色牌"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "沒有有效的形色牌"
+          }
+        }
+      }
+    },
+    "No valid SET is currently on the board, and no extra cards can be added." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "現在、場に有効なSETはなく、カードを追加することもできません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "当前牌面上没有有效的形色牌，且无法再添加更多卡牌。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "目前牌面上沒有有效的形色牌，且無法再新增更多卡牌。"
+          }
+        }
+      }
+    },
+    "No valid SET is currently on the board. Would you like to Give Up to add 3 extra cards?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "現在、場に有効なSETがありません。「ギブアップ」でカードを3枚追加しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "当前牌面上没有有效的形色牌。是否使用“放弃”添加3张新卡牌？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "目前牌面上沒有有效的形色牌。是否使用「放棄」新增3張牌？"
+          }
+        }
+      }
+    },
     "Not a SET" : {
       "localizations" : {
         "ja" : {
@@ -752,6 +906,28 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "共3張"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "OK"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "好"
           }
         }
       }

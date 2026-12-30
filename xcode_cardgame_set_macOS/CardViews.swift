@@ -3,6 +3,7 @@ import SwiftUI
 struct CardGrid: View {
     let cards: [SetCard]
     let selectedCardIDs: Set<Int>
+    let hintedCardIDs: Set<Int>
     let columnCount: Int
     let spacing: CGFloat
     let symbolSize: CGFloat
@@ -16,6 +17,7 @@ struct CardGrid: View {
                 SetCardButton(
                     card: card,
                     isSelected: selectedCardIDs.contains(card.id),
+                    isHinted: hintedCardIDs.contains(card.id),
                     symbolSize: symbolSize,
                     action: { onSelect(card) }
                 )
@@ -27,33 +29,73 @@ struct CardGrid: View {
 struct SetCardButton: View {
     let card: SetCard
     let isSelected: Bool
+    let isHinted: Bool
     let symbolSize: CGFloat
     let action: () -> Void
+
+    @State private var isHintPulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var showHintHighlight: Bool {
+        isHinted && !isSelected && (reduceMotion || isHintPulsing)
+    }
 
     var body: some View {
         Button(action: action) {
             SetCardFace(card: card, symbolSize: symbolSize)
                 .padding(3)
-                .background(isSelected ? GamePalette.selectedCard : .white)
+                .background(
+                    isSelected
+                        ? GamePalette.selectedCard
+                        : (showHintHighlight ? GamePalette.hintCard : .white)
+                )
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .overlay {
                     RoundedRectangle(cornerRadius: 14)
                         .strokeBorder(
-                            isSelected ? GamePalette.selectedBorder : GamePalette.cardBorder,
-                            lineWidth: isSelected ? 3 : 1.5
+                            isSelected
+                                ? GamePalette.selectedBorder
+                                : (showHintHighlight ? GamePalette.hintBorder : GamePalette.cardBorder),
+                            lineWidth: (isSelected || showHintHighlight) ? 3 : 1.5
                         )
                 }
-                .shadow(color: .black.opacity(isSelected ? 0.12 : 0.06), radius: 5, y: 3)
+                .shadow(
+                    color: showHintHighlight
+                        ? GamePalette.hintGlow.opacity(0.65)
+                        : .black.opacity(isSelected ? 0.12 : 0.06),
+                    radius: showHintHighlight ? 8 : 5,
+                    y: showHintHighlight ? 0 : 3
+                )
                 .scaleEffect(isSelected ? 0.97 : 1)
         }
         .buttonStyle(.plain)
+        .onAppear {
+            updateHintAnimation(isHinted: isHinted)
+        }
+        .onChange(of: isHinted) { _, newValue in
+            updateHintAnimation(isHinted: newValue)
+        }
         .accessibilityLabel(
             Text(
                 "\(card.count) \(Text(card.shape.title)), \(Text(card.color.title)), \(Text(card.shading.title))",
                 comment: "Accessibility label for a card: number of symbols, shape, color, and shading."
             )
         )
+        .accessibilityValue(isHinted ? Text("Hinted") : Text(verbatim: ""))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func updateHintAnimation(isHinted: Bool) {
+        if isHinted && !reduceMotion {
+            isHintPulsing = false
+            withAnimation(.easeInOut(duration: 0.4).repeatForever(autoreverses: true)) {
+                isHintPulsing = true
+            }
+        } else {
+            withAnimation(.easeOut(duration: 0.15)) {
+                isHintPulsing = false
+            }
+        }
     }
 }
 

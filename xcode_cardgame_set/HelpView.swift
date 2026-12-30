@@ -10,6 +10,7 @@ struct HelpView: View {
                     HelpSection(title: "How to play") {
                         Text("Choose three cards. Tap a selected card again to remove it. After your third card, the game checks your selection.")
                         Text("A correct SET earns 1 point. An incorrect guess costs 1 point. Give Up adds three cards, up to three times.")
+                        Text("Hint highlights a valid SET when no cards are selected, up to seven times per game. Highlighting stops on your next action.")
                     }
 
                     HelpSection(title: "What makes a SET?") {

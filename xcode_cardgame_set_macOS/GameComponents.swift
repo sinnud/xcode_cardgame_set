@@ -54,6 +54,10 @@ enum GamePalette {
     static let heading = Color(red: 0.11, green: 0.23, blue: 0.19)
     static let selectedCard = Color(red: 0.82, green: 0.91, blue: 0.97)
     static let selectedBorder = Color(red: 0.10, green: 0.42, blue: 0.70)
+    static let hintCard = Color(red: 1.0, green: 0.953, blue: 0.631)
+    static let hintBorder = Color(red: 0.878, green: 0.659, blue: 0.0)
+    static let hintGlow = Color(red: 1.0, green: 0.757, blue: 0.027)
+    static let hintTint = Color(red: 0.76, green: 0.52, blue: 0.0)
     static let cardBorder = Color(red: 0.79, green: 0.82, blue: 0.80)
     static let selectionBackground = Color.white.opacity(0.45)
     static let backgroundTop = Color(red: 0.94, green: 0.97, blue: 0.95)
@@ -65,24 +69,28 @@ struct GameHeader: View {
     let playedCount: Int
     let remainingGiveUps: Int
     let canGiveUp: Bool
+    let remainingHints: Int
+    let canHint: Bool
     let isLandscape: Bool
     @Binding var selectedLanguageIdentifier: String
     let onHelp: () -> Void
     let onGiveUp: () -> Void
+    let onHint: () -> Void
 
     var body: some View {
         if isLandscape {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Text("SET Card Game")
                     .font(.headline.bold())
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(GamePalette.heading)
 
                 HelpButton(isLandscape: true, action: onHelp)
                 ScoreBadge(title: "Score", value: String(score), symbol: "star.fill")
                 ScoreBadge(title: "Played", value: String(playedCount), symbol: "checkmark.circle.fill")
                 LanguageMenu(selectedLanguageIdentifier: $selectedLanguageIdentifier)
+                HintButton(remaining: remainingHints, canHint: canHint, action: onHint)
                 GiveUpButton(remaining: remainingGiveUps, canGiveUp: canGiveUp, isLandscape: true, action: onGiveUp)
             }
             .padding(.horizontal, 12)
@@ -91,7 +99,7 @@ struct GameHeader: View {
             .background(.regularMaterial)
         } else {
             VStack(spacing: 14) {
-                HStack(alignment: .center) {
+                HStack(alignment: .center, spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("SET Card Game")
                             .font(.largeTitle.bold())
@@ -101,14 +109,15 @@ struct GameHeader: View {
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
+                    LanguageMenu(selectedLanguageIdentifier: $selectedLanguageIdentifier)
                     HelpButton(isLandscape: false, action: onHelp)
                 }
 
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     ScoreBadge(title: "Score", value: String(score), symbol: "star.fill")
                     ScoreBadge(title: "Played", value: String(playedCount), symbol: "checkmark.circle.fill")
-                    LanguageMenu(selectedLanguageIdentifier: $selectedLanguageIdentifier)
                     Spacer(minLength: 0)
+                    HintButton(remaining: remainingHints, canHint: canHint, action: onHint)
                     GiveUpButton(remaining: remainingGiveUps, canGiveUp: canGiveUp, isLandscape: false, action: onGiveUp)
                 }
             }
@@ -184,6 +193,24 @@ private struct HelpButton: View {
                 .background(.white.opacity(0.8), in: Circle())
         }
         .accessibilityLabel("Help and rules")
+    }
+}
+
+private struct HintButton: View {
+    let remaining: Int
+    let canHint: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label("Hint · \(remaining)", systemImage: "lightbulb.fill")
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(GamePalette.hintTint)
+        .disabled(!canHint)
     }
 }
 
